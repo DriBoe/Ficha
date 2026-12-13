@@ -1,0 +1,718 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Criador de Personagens - RPG</title>
+  <style>
+    :root {
+      --bg: #0f1117;
+      --card: #181b24;
+      --card-border: #2a2f3d;
+      --primary: #7c5cff;
+      --primary-hover: #6744f5;
+      --accent: #00d4aa;
+      --text: #f1f3f8;
+      --muted: #9aa3b8;
+      --danger: #ff5c77;
+      --gold: #f5b942;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      padding: 16px;
+      padding-bottom: 48px;
+      line-height: 1.4;
+    }
+
+    .container {
+      max-width: 540px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    header {
+      text-align: center;
+      padding: 8px 0 4px;
+    }
+
+    header h1 {
+      font-size: 1.45rem;
+      letter-spacing: 0.5px;
+      color: var(--text);
+    }
+
+    header p {
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      border-radius: 14px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .card-title {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--accent);
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .field-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    label {
+      font-size: 0.82rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    input[type="text"],
+    select {
+      width: 100%;
+      background: #10131a;
+      border: 1px solid var(--card-border);
+      color: var(--text);
+      padding: 12px;
+      border-radius: 10px;
+      font-size: 0.95rem;
+      outline: none;
+    }
+
+    input[type="text"]:focus,
+    select:focus {
+      border-color: var(--primary);
+    }
+
+    .toggle-box {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: #10131a;
+      border: 1px solid var(--card-border);
+      padding: 12px;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+
+    .toggle-box.active {
+      border-color: var(--gold);
+      background: rgba(245, 185, 66, 0.08);
+    }
+
+    .toggle-info {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .toggle-info strong {
+      font-size: 0.92rem;
+      color: var(--text);
+    }
+
+    .toggle-box.active .toggle-info strong {
+      color: var(--gold);
+    }
+
+    .toggle-info span {
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    input[type="checkbox"] {
+      width: 22px;
+      height: 22px;
+      accent-color: var(--gold);
+      cursor: pointer;
+    }
+
+    .rule-banner {
+      background: rgba(124, 92, 255, 0.12);
+      border: 1px solid rgba(124, 92, 255, 0.35);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.84rem;
+      color: #dcd6ff;
+    }
+
+    .points-badge {
+      background: var(--primary);
+      color: #fff;
+      font-size: 0.82rem;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-weight: 700;
+    }
+
+    .points-badge.zero {
+      background: #2a2f3d;
+      color: var(--muted);
+    }
+
+    .attr-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .attr-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: #10131a;
+      border: 1px solid var(--card-border);
+      padding: 10px 12px;
+      border-radius: 12px;
+    }
+
+    .attr-name {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .attr-name strong {
+      font-size: 0.96rem;
+    }
+
+    .attr-name small {
+      font-size: 0.74rem;
+      color: var(--accent);
+    }
+
+    .attr-controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .rank-display {
+      min-width: 46px;
+      text-align: center;
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: var(--text);
+      background: #1b202c;
+      padding: 6px 8px;
+      border-radius: 8px;
+      border: 1px solid #32394b;
+    }
+
+    .rank-display.buffed {
+      color: var(--accent);
+      border-color: rgba(0, 212, 170, 0.4);
+    }
+
+    .btn-step {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      border: none;
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      color: var(--text);
+      font-size: 1.25rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      touch-action: manipulation;
+    }
+
+    .btn-step:active {
+      transform: scale(0.95);
+    }
+
+    .btn-step:disabled {
+      opacity: 0.3;
+      cursor: not-allowed;
+    }
+
+    .actions {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .btn-main {
+      width: 100%;
+      padding: 14px;
+      border-radius: 12px;
+      border: none;
+      font-size: 0.96rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+
+    .btn-copy {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .btn-copy:hover {
+      background: var(--primary-hover);
+    }
+
+    .btn-secondary-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .btn-outline {
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--card-border);
+      padding: 12px;
+      border-radius: 12px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: center;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--accent);
+      color: #081210;
+      font-weight: 700;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.45);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s;
+      z-index: 99;
+    }
+
+    .toast.show {
+      opacity: 1;
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <header>
+    <h1>Ficha de Personagem</h1>
+    <p>Criação automatizada • Escala F- até S+</p>
+  </header>
+
+  <!-- 1. DADOS BÁSICOS -->
+  <section class="card">
+    <div class="card-title">1. Identidade</div>
+    <div class="field">
+      <label for="charName">Nome do Personagem</label>
+      <input type="text" id="charName" placeholder="Ex: Kaelen Arandu" />
+    </div>
+    <div class="field-row">
+      <div class="field">
+        <label for="charGender">Gênero</label>
+        <input type="text" id="charGender" placeholder="Ex: Masculino, Feminino..." />
+      </div>
+      <div class="field">
+        <label for="charAge">Idade</label>
+        <input type="text" id="charAge" placeholder="Ex: 22 anos" />
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. ESPECIALIZAÇÃO, ORIGEM E LINHAGEM -->
+  <section class="card">
+    <div class="card-title">2. Especialização e Linhagem</div>
+
+    <div class="field">
+      <label for="specSelect">Especialização</label>
+      <select id="specSelect">
+        <option value="Neutra">Neutra</option>
+        <option value="Consciência">Consciência</option>
+        <option value="Condutividade">Condutividade</option>
+        <option value="Emoções">Emoções</option>
+      </select>
+    </div>
+
+    <div class="field">
+      <label for="originSelect">Origem</label>
+      <select id="originSelect"></select>
+    </div>
+
+    <div class="field">
+      <label for="lineageName">Nome da Linhagem (Opcional / Livre)</label>
+      <input type="text" id="lineageName" placeholder="Ex: Casa Primordial, Clã Errante..." />
+    </div>
+
+    <label class="toggle-box" id="royalToggleBox" for="isRoyal">
+      <div class="toggle-info">
+        <strong>Linhagem Real / Puro-Sangue / Tradicional</strong>
+        <span>Aumenta o bônus da Especialização e reduz pontos livres para 1</span>
+      </div>
+      <input type="checkbox" id="isRoyal" />
+    </label>
+
+    <div class="rule-banner" id="ruleSummary"></div>
+  </section>
+
+  <!-- 3. ATRIBUTOS -->
+  <section class="card">
+    <div class="card-title">
+      <span>3. Atributos</span>
+      <span class="points-badge" id="pointsBadge">Pontos livres: 3</span>
+    </div>
+
+    <div class="attr-list" id="attrList"></div>
+  </section>
+
+  <!-- 4. EXPORTAR / IMPORTAR -->
+  <section class="actions">
+    <button class="btn-main btn-copy" id="btnCopyText">Copiar Ficha para WhatsApp / Discord</button>
+    <div class="btn-secondary-row">
+      <button class="btn-outline" id="btnDownloadJson">Baixar Arquivo (.json)</button>
+      <label class="btn-outline" for="importFile">Carregar Arquivo</label>
+      <input type="file" id="importFile" accept=".json" style="display:none;" />
+    </div>
+  </section>
+</div>
+
+<div class="toast" id="toast">Copiado para a área de transferência!</div>
+
+<script>
+  const RANKS = [
+    "F-", "F", "F+",
+    "E-", "E", "E+",
+    "D-", "D", "D+",
+    "C-", "C", "C+",
+    "B-", "B", "B+",
+    "A-", "A", "A+",
+    "S-", "S", "S+"
+  ];
+
+  const ATTRIBUTES = [
+    { id: "forca", name: "Força", physical: true },
+    { id: "vigor", name: "Vigor", physical: true },
+    { id: "agilidade", name: "Agilidade", physical: true },
+    { id: "visao", name: "Visão", physical: true },
+    { id: "consciencia", name: "Consciência", physical: false },
+    { id: "condutividade", name: "Condutividade", physical: false },
+    { id: "emocoes", name: "Emoções", physical: false },
+    { id: "carisma", name: "Carisma", physical: false }
+  ];
+
+          const ORIGINS_BY_SPEC = {
+    "Neutra": ["Titania", "Amírí"],
+    "Consciência": ["Bãtéru", "Arandu"],
+    "Condutividade": ["Ãnga", "Sãso"],
+    "Emoções": ["Caleghari", "Naoni"]
+  };
+
+  let state = {
+    name: "",
+    gender: "",
+    age: "",
+    spec: "Neutra",
+    origin: "Titania",
+    lineageName: "",
+    isRoyal: false,
+    spent: {
+      forca: 0,
+      vigor: 0,
+      agilidade: 0,
+      visao: 0,
+      consciencia: 0,
+      condutividade: 0,
+      emocoes: 0,
+      carisma: 0
+    }
+  };
+
+  const charNameInput = document.getElementById("charName");
+  const charGenderInput = document.getElementById("charGender");
+  const charAgeInput = document.getElementById("charAge");
+  const specSelect = document.getElementById("specSelect");
+  const originSelect = document.getElementById("originSelect");
+  const lineageNameInput = document.getElementById("lineageName");
+  const isRoyalCheckbox = document.getElementById("isRoyal");
+  const royalToggleBox = document.getElementById("royalToggleBox");
+  const ruleSummary = document.getElementById("ruleSummary");
+  const pointsBadge = document.getElementById("pointsBadge");
+  const attrList = document.getElementById("attrList");
+
+  function getMaxPoints() {
+    return state.isRoyal ? 1 : 3;
+  }
+
+  function getTotalSpent() {
+    return Object.values(state.spent).reduce(function(acc, v) { return acc + v; }, 0);
+  }
+
+  function getSpecBonus(attr) {
+    if (state.spec === "Neutra") {
+      return attr.physical ? (state.isRoyal ? 2 : 1) : 0;
+    }
+
+    const specToAttr = {
+      "Consciência": "consciencia",
+      "Condutividade": "condutividade",
+      "Emoções": "emocoes"
+    };
+
+    if (specToAttr[state.spec] === attr.id) {
+      return state.isRoyal ? 4 : 3;
+    }
+
+    return 0;
+  }
+
+  function populateOrigins(keepCurrent) {
+    const options = ORIGINS_BY_SPEC[state.spec] || [];
+    originSelect.innerHTML = "";
+    options.forEach(function(orig) {
+      const opt = document.createElement("option");
+      opt.value = orig;
+      opt.textContent = orig;
+      originSelect.appendChild(opt);
+    });
+
+    if (keepCurrent && options.indexOf(state.origin) !== -1) {
+      originSelect.value = state.origin;
+    } else {
+      state.origin = options[0] || "";
+      originSelect.value = state.origin;
+    }
+  }
+
+  function clampSpentPoints() {
+    const max = getMaxPoints();
+    let total = getTotalSpent();
+    if (total <= max) return;
+
+    for (let i = ATTRIBUTES.length - 1; i >= 0 && total > max; i--) {
+      const id = ATTRIBUTES[i].id;
+      while (state.spent[id] > 0 && total > max) {
+        state.spent[id]--;
+        total--;
+      }
+    }
+  }
+
+  function render() {
+    clampSpentPoints();
+
+    const maxPoints = getMaxPoints();
+    const spentPoints = getTotalSpent();
+    const remaining = maxPoints - spentPoints;
+
+    royalToggleBox.classList.toggle("active", state.isRoyal);
+
+    if (state.spec === "Neutra") {
+      const bonusVal = state.isRoyal ? "+2 ranques" : "+1 ranque";
+      ruleSummary.textContent = "Regra Ativa: Especialização Neutra concede " + bonusVal + " em todos os atributos físicos (Força, Vigor, Agilidade e Visão). Você tem " + maxPoints + " ponto(s) livre(s).";
+    } else {
+      const bonusVal = state.isRoyal ? "+4 ranques" : "+3 ranques";
+      ruleSummary.textContent = "Regra Ativa: Especialização em " + state.spec + " concede " + bonusVal + " no atributo " + state.spec + ". Você tem " + maxPoints + " ponto(s) livre(s).";
+    }
+
+    pointsBadge.textContent = "Pontos livres: " + remaining;
+    pointsBadge.classList.toggle("zero", remaining === 0);
+
+    attrList.innerHTML = "";
+    ATTRIBUTES.forEach(function(attr) {
+      const bonus = getSpecBonus(attr);
+      const spent = state.spent[attr.id];
+      const finalIndex = Math.min(RANKS.length - 1, bonus + spent);
+      const finalRank = RANKS[finalIndex];
+
+      const row = document.createElement("div");
+      row.className = "attr-row";
+
+      const nameBox = document.createElement("div");
+      nameBox.className = "attr-name";
+
+      const titleEl = document.createElement("strong");
+      titleEl.textContent = attr.name;
+
+      const subEl = document.createElement("small");
+      if (bonus > 0 && spent > 0) subEl.textContent = "Bônus: +" + bonus + " | Pontos: +" + spent;
+      else if (bonus > 0) subEl.textContent = "Bônus Especialização: +" + bonus;
+      else if (spent > 0) subEl.textContent = "Pontos gastos: +" + spent;
+      else subEl.textContent = "Base: F-";
+
+      nameBox.appendChild(titleEl);
+      nameBox.appendChild(subEl);
+
+      const controlsBox = document.createElement("div");
+      controlsBox.className = "attr-controls";
+
+      const btnDec = document.createElement("button");
+      btnDec.className = "btn-step";
+      btnDec.dataset.action = "dec";
+      btnDec.dataset.id = attr.id;
+      btnDec.textContent = "−";
+      btnDec.disabled = spent <= 0;
+
+      const rankBox = document.createElement("div");
+      rankBox.className = "rank-display" + ((bonus + spent > 0) ? " buffed" : "");
+      rankBox.textContent = finalRank;
+
+      const btnInc = document.createElement("button");
+      btnInc.className = "btn-step";
+      btnInc.dataset.action = "inc";
+      btnInc.dataset.id = attr.id;
+      btnInc.textContent = "+";
+      btnInc.disabled = (remaining <= 0 || finalIndex >= RANKS.length - 1);
+
+      controlsBox.appendChild(btnDec);
+      controlsBox.appendChild(rankBox);
+      controlsBox.appendChild(btnInc);
+
+      row.appendChild(nameBox);
+      row.appendChild(controlsBox);
+      attrList.appendChild(row);
+    });
+  }
+
+  attrList.addEventListener("click", function(e) {
+    const btn = e.target.closest(".btn-step");
+    if (!btn) return;
+
+    const id = btn.dataset.id;
+    const action = btn.dataset.action;
+    const remaining = getMaxPoints() - getTotalSpent();
+
+    if (action === "inc" && remaining > 0) {
+      state.spent[id]++;
+      render();
+    } else if (action === "dec" && state.spent[id] > 0) {
+      state.spent[id]--;
+      render();
+    }
+  });
+
+  charNameInput.addEventListener("input", function(e) { state.name = e.target.value; });
+  charGenderInput.addEventListener("input", function(e) { state.gender = e.target.value; });
+  charAgeInput.addEventListener("input", function(e) { state.age = e.target.value; });
+  lineageNameInput.addEventListener("input", function(e) { state.lineageName = e.target.value; });
+
+  specSelect.addEventListener("change", function(e) {
+    state.spec = e.target.value;
+    populateOrigins(false);
+    render();
+  });
+
+  originSelect.addEventListener("change", function(e) {
+    state.origin = e.target.value;
+    render();
+  });
+
+  isRoyalCheckbox.addEventListener("change", function(e) {
+    state.isRoyal = e.target.checked;
+    render();
+  });
+
+  function showToast(msg) {
+    const toast = document.getElementById("toast");
+    toast.textContent = msg;
+    toast.classList.add("show");
+    setTimeout(function() { toast.classList.remove("show"); }, 2400);
+  }
+
+  document.getElementById("btnCopyText").addEventListener("click", function() {
+    const lines = [
+      "*FICHA DE PERSONAGEM*",
+      "*Nome:* " + (state.name || "Sem nome"),
+      "*Gênero:* " + (state.gender || "Não informado") + " | *Idade:* " + (state.age || "Não informada"),
+      "*Especialização:* " + state.spec,
+      "*Origem:* " + state.origin,
+      "*Linhagem:* " + (state.lineageName || "Não especificada") + " (" + (state.isRoyal ? "Real / Puro-Sangue" : "Comum") + ")",
+      "",
+      "*ATRIBUTOS:*"
+    ];
+
+    ATTRIBUTES.forEach(function(attr) {
+      const idx = Math.min(RANKS.length - 1, getSpecBonus(attr) + state.spent[attr.id]);
+      lines.push("• " + attr.name + ": *" + RANKS[idx] + "*");
+    });
+
+    const text = lines.join("\n");
+    navigator.clipboard.writeText(text).then(function() {
+      showToast("Ficha copiada! Cole no WhatsApp ou Discord.");
+    });
+  });
+
+  document.getElementById("btnDownloadJson").addEventListener("click", function() {
+    const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(state, null, 2));
+    const dlAnchor = document.createElement("a");
+    const safeName = (state.name || "personagem").toLowerCase().replace(/[^a-z0-9]/g, "_");
+    dlAnchor.setAttribute("href", dataStr);
+    dlAnchor.setAttribute("download", "ficha_" + safeName + ".json");
+    document.body.appendChild(dlAnchor);
+    dlAnchor.click();
+    dlAnchor.remove();
+    showToast("Arquivo da ficha baixado!");
+  });
+
+  document.getElementById("importFile").addEventListener("change", function(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+
+    const reader = new FileReader();
+    reader.onload = function(event) {
+      try {
+        const loaded = JSON.parse(event.target.result);
+        state = Object.assign({}, state, loaded);
+        charNameInput.value = state.name || "";
+        charGenderInput.value = state.gender || "";
+        charAgeInput.value = state.age || "";
+        specSelect.value = state.spec || "Neutra";
+        populateOrigins(true);
+        lineageNameInput.value = state.lineageName || "";
+        isRoyalCheckbox.checked = Boolean(state.isRoyal);
+        render();
+        showToast("Ficha carregada com sucesso!");
+      } catch (err) {
+        alert("Arquivo inválido. Selecione um arquivo .json gerado por este site.");
+      }
+    };
+    reader.readAsText(file);
+  });
+
+  populateOrigins(false);
+  render();
+</script>
+</body>
+</html>
